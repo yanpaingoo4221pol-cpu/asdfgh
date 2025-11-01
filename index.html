@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="my">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>နေ့စဉ် ငွေကြေး စီမံကိန်း — VIP</title>
+
+  <!-- မြန်မာစာ Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <main class="wrap" id="app" role="main">
+    <header class="header">
+      <div class="brand">
+        <div class="logo">DF</div>
+        <div>
+          <h1>နေ့စဉ် ငွေကြေး စီမံကိန်း — VIP</h1>
+          <p class="subtitle">LocalStorage မှတ်သားခြင်း · သီးသန့်အသုံးပြုမှု · ပြန်လည်သုံးနိုင်သည်</p>
+        </div>
+      </div>
+      <div class="controls">
+        <label class="sr-only" for="monthSelect">လ ရွေးချယ်ရန်</label>
+        <select id="monthSelect" aria-label="လ ရွေးချယ်ရန်"></select>
+        <button id="exportBtn" class="btn">CSV ထုတ်မည်</button>
+        <button id="clearBtnTop" class="btn secondary">အချက်အလက်အားလုံးဖျက်မည်</button>
+      </div>
+    </header>
+
+    <section class="grid">
+      <!-- ဘယ်ဘက်ကော်လံ -->
+      <div class="col-left">
+
+        <!-- သွင်းရန် -->
+        <section class="panel">
+          <h2>ငွေဝင် / ထွက် အသစ်ထည့်ပါ</h2>
+          <div class="form-row">
+            <div class="type-toggle">
+              <button class="chip active" data-type="income" id="typeIncome">ဝင်ငွေ</button>
+              <button class="chip" data-type="expense" id="typeExpense">ထွက်ငွေ</button>
+            </div>
+            <div class="small-note">အချက်အလက်များကို သင့် browser တွင်သာ သိမ်းမည်။</div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="amount">ပမာဏ (Ks)</label>
+              <input id="amount" inputmode="numeric" pattern="[0-9]*" type="text" placeholder="ဥပမာ 25000" />
+              <div class="hint">ကီးဘုတ်ဖြင့်ထည့်ပါ။ ↑ ↓ နဲ့ပြောင်းနိုင်ပြီး Enter ဖြင့်သိမ်းမည်။</div>
+            </div>
+
+            <div class="field">
+              <label for="category">အမျိုးအစား</label>
+              <select id="category">
+                <option>လစာ</option>
+                <option>အစားအသောက်</option>
+                <option>ယာဉ်</option>
+                <option>စျေးဝယ်</option>
+                <option>အငှား</option>
+                <option>ဝန်ဆောင်မှု</option>
+                <option>ပျော်ရွှင်မှု</option>
+                <option>အခြား</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="date">နေ့စွဲ</label>
+              <input id="date" type="date" />
+            </div>
+
+            <div class="field">
+              <label for="note">မှတ်ချက် (အလိုက်ချင်)</label>
+              <input id="note" type="text" placeholder="ဥပမာ - စားသောက်ခ" />
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="saveBtn" class="btn">သိမ်းမည်</button>
+            <button id="importDemo" class="btn secondary">နမူနာ Load မည်</button>
+          </div>
+        </section>
+
+        <!-- စုစုပေါင်း -->
+        <section class="panel summary">
+          <h2>စုစုပေါင်း</h2>
+          <div class="cards">
+            <div class="card">
+              <div class="muted">ဝင်ငွေ စုစုပေါင်း</div>
+              <div class="big-number" id="totalIncome">0</div>
+            </div>
+            <div class="card">
+              <div class="muted">အသုံးစရိတ် စုစုပေါင်း</div>
+              <div class="big-number" id="totalExpense">0</div>
+            </div>
+            <div class="card">
+              <div class="muted">လက်ကျန်ငွေ</div>
+              <div class="big-number" id="balance">0</div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <div class="muted">အသုံး vs ဝင်ငွေ</div>
+            <div class="progress"><i id="progressBar" style="width:0%"></i></div>
+            <div class="small-note" id="progressText"></div>
+          </div>
+        </section>
+
+        <!-- သမိုင်း -->
+        <section class="panel history">
+          <h2>သမိုင်းစာရင်း</h2>
+          <table id="historyTbl">
+            <thead>
+              <tr>
+                <th><button class="th-btn" data-sort="date">နေ့စွဲ ⟁</button></th>
+                <th>အမျိုးအစား</th>
+                <th>အုပ်စု</th>
+                <th>မှတ်ချက်</th>
+                <th><button class="th-btn" data-sort="amount">ပမာဏ ⟁</button></th>
+                <th>လုပ်ဆောင်ချက်</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </section>
+      </div>
+
+      <!-- ညာဘက်ကော်လံ -->
+      <div class="col-right">
+        <section class="panel charts">
+          <h2>လအလိုက် အချက်အလက်</h2>
+          <canvas id="barChart"></canvas>
+          <div style="height:18px"></div>
+          <canvas id="pieChart"></canvas>
+        </section>
+
+        <section class="panel quick">
+          <h2>အမြန်အချက်အလက်</h2>
+          <div class="grid-quick">
+            <div class="q card">
+              <div class="muted">အကြီးဆုံး အသုံး</div>
+              <div id="largestExpense" class="big-number">-</div>
+            </div>
+            <div class="q card">
+              <div class="muted">နေ့စဉ် အသုံးပျမ်းမျှ</div>
+              <div id="avgExpense" class="big-number">-</div>
+            </div>
+            <div class="q card">
+              <div class="muted">မှတ်တမ်းရှိသော နေ့များ</div>
+              <div id="daysRecorded" class="big-number">0</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <footer class="panel footer">
+      <div>© နေ့စဉ် ငွေကြေး စီမံကိန်း · LocalStorage key: <code>finance_vip</code></div>
+      <div class="actions">
+        <button id="exportBtnBottom" class="btn">CSV ထုတ်မည်</button>
+        <button id="clearBtn" class="btn secondary">အချက်အလက်အားလုံးဖျက်မည်</button>
+      </div>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
